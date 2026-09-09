@@ -2,5 +2,5 @@
 
 Each problem below is exercised by the Canary test suite (`./run_tests`) and documented here.
 
-- [Simple Diffusion](getting_started/example-1.md)
-- [Transient Heat Transfer](getting_started/example-1.md)
+- [Simple Diffusion](problems/simple_diffusion.md)
+- [TEAM Problem 13: The Saturating Steel Channel](problems/team_problem_13.md)
