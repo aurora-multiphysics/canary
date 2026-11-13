@@ -110,3 +110,18 @@ The meaning of each option is as follows:
 | `1`         | Setup information                |
 | `2`         | Solve information                |
 | `3`         | Both setup and solve information |
+
+## Running the Problem
+
+This example can be run by using the following commands from your MOOSE
+repository root:
+
+```bash
+# Go to test directory
+cd test
+./moose_test-opt -i tests/mfem/kernels/linearelasticity.i
+# output expected:
+# <moose-root>/test/LinearElasticity.csv
+```
+
+!content pagination previous=getting_started/example-1.md next=getting_started/example-4.md previous=getting_started/example-2.md
