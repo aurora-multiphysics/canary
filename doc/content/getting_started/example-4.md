@@ -1,112 +1,106 @@
-# Example 3: Linear Elastic Problem
+# Example 4: Magneto-statics
 
-Here we will talk through the MFEM
-[Linear Elasticity Problem](https://mooseframework.inl.gov/syntax/MFEM/LinearElasticity.html)
-which is based on [MFEM example 2](https://mfem.org/examples/).
-This is to highlight benefits of using different solvers and explain some more
-input file syntax. This problem also introduces how to define a mesh over
-multiple materials with different parameters.
+This example solves a magneto-static solenoid problem using
+`coil_magnetostatic.i`. Here we introduce a curl calculation and show how one
+MOOSE input file can use a field calculated by another.
 
 ## Input File
 
-### Mesh and Boundaries
+### Meshing
 
-The problem setup is a bar composed of of two imaginary materials Rigidium and
-Bendium with self-explanatory material properties. The bar will be fixed at one
-end face and a uniform force applied across the opposite end face.
+Here our mesh is more complex than some of the previous examples. It is
+composed of three blocks:
 
-To define this problem in a moose input file we start by familiarly loading a
-mesh file and applying relevant boundary conditions. This comes with boundary
-labels defined in the `.mesh` file, on which we will define the following
-boundary conditions:
+- block_1 the solenoid in white
+- block_2 the surrounding domain box in red
+- block_3 the central core in green
 
-| Boundary label | Location              | Boundary condition in this example              |
-| -------------- | --------------------- | ----------------------------------------------- |
-| `1`            | End face at $x = 0$   | Fixed displacement: $u_x = u_y = u_z = 0$       |
-| `2`            | End face at $x = 8$   | Uniform load in $-z$ direction: $(0, 0, -0.01)$ |
-| `3`            | Remaining outer faces | Traction-free (the natural boundary condition)  |
+The central core is a separate mesh region but has no distinct magnetic
+material properties in this example.
 
-Some settings under the `Mesh` block are so far unseen in these examples.
+!style halign=center
+!media media/example-4-mesh.png style=width:70% alt=A red translucent box around a white solenoid with a green cylinder suspended running through its core. The solenoid has four turns before its wires break the spiral and meet the top surface of the red box.
 
-- `uniform_refine` defines how many refining passes are made to subdivide each
-  element into a smaller element. This allows for the user to select a finer
-  mesh without regenerating the mesh file.
-- `displacement` defines which variable describes the mesh's deformation so
-  that the mesh can deform appropriately.
+### Field Spaces and Curl
 
-!listing test/tests/mfem/kernels/linearelasticity.i block=Mesh BCs
+In this problem setup we solve for the magnetic vector potential`a_field` and
+calculate the magnetic flux density `b_field` using $\mathbf{B} = \nabla
+\times \mathbf{A}$. This can be achieved using the `MFEMCurlAux` kernel. This
+requires its source and variable to be in an `ND` and `RT` finite element
+space respectively. `CONSTANT` order for the `RT` finite element space selects
+the lowest-order elements and does not impose a uniform magnetic field
+throughout the mesh.
 
-### Functor Materials
+As with the gradient calculation in example 1, the `b_field` is the product of
+an auxiliary calculation performed after the solve, with `execute_on =
+TIMESTEP_END`.
 
-A functor in programming is an object you can call like a function. In this
-MOOSE input file they are used to provide values to our solver when given a
-location and time state. We use them within the
-[`FunctorMaterials`](https://mooseframework.inl.gov/syntax/FunctorMaterials/)
-block to describe our two material properties that apply to different sections
-of the mesh. These properties are defined via three settings:
+!listing test/tests/electromagnetics/solenoid/coil_magnetostatic.i block=FESpaces Variables AuxVariables AuxKernels
 
-- `prop_names` labels the properties being created
-- `prop_values` assigns a value to the properties named
-- `block` assigns the defined properties to a specific mesh block
+### Tangential Boundary Condition
 
-!listing test/tests/mfem/kernels/linearelasticity.i block=FunctorMaterials
+There are 4 surfaces for boundary conditions to apply to in this example as
+shown here. Surface 1 (blue), 2 (yellow), and 4 (cyan) mark the top side of the
+mesh for the box and the solenoid. Surface 3 (pink) corresponds to the
+remaining sides of the box.
 
-### Finite Element Space Settings
+!style halign=center
+!media media/example-4-surfaces.png style=width:70% alt=A box with surfaces marked in different colour. Two circles on the top side yellow and blue marking where the solenoid breaks the surface.
 
-There are two new settings within the `FESpaces` block that previous examples
-have not exposed.
+`MFEMVectorTangentialDirichletBC` applies a Dirichlet boundary for the
+tangential component of `a_field` on boundaries 1, 2, and 4. The
+`vector_coefficient` names a vector function, defined here using
+`ParsedVectorFunction` with a separate expression for each component. All three
+expressions are zero, so the tangential component is fixed to zero without
+setting limits on the normal component. A symbol for use in these expression
+definitions `kappa` is defined but not used.
 
-- `range_dim` sets the number of components expected in a vector field. Here
-  we have three dimensions to define our vectors in.
-- `ordering` controls how the solver arranges the solution vectors. This is
-  an advanced option used to specify the
-  [major order](https://en.wikipedia.org/wiki/Row-_and_column-major_order)
-  of the vectors. For the most part the default will suffice but check which
-  ordering the preconditioning solver expects.
+!listing test/tests/electromagnetics/solenoid/coil_magnetostatic.i block=Functions BCs
 
-!listing test/tests/mfem/kernels/linearelasticity.i block=FESpaces
+### Physics Kernels and Solver
 
-### Selecting the Physics Kernel and Solver
+`MFEMCurlCurlKernel` supplies the curl-curl term, using the material property
+`reluctivity` as its coefficient. `MFEMVectorFEDomainLFKernel` supplies the
+current source. Its `vector_coefficient` refers to the variable
+`current_density`, allowing a calculated field to provide the source instead
+of a constant or an analytical function. `block = '1'` applies this source only
+within the solenoid.
 
-Luckily for us there is the existing physics kernel
-[`MFEMLinearElasticityKernel`](https://mooseframework.inl.gov/source/mfem/kernels/MFEMLinearElasticityKernel.html)
-for solving linear elastic problems with MFEM spaces. This does require the
-extra definition of two material properties `lambda` and `mu` which here we set
-to the corresponding functor material property names.
+!listing test/tests/electromagnetics/solenoid/coil_magnetostatic.i block=Kernels
 
-!listing test/tests/mfem/kernels/linearelasticity.i block=Kernels
+A GMRES solver is used again, this time with `MFEMHypreAMS`, a preconditioner
+designed for Maxwell problems. Its `fespace` identifies the space used for
+`a_field`. The new setting `singular = true` tells AMS that this is a curl-curl
+system without a mass term.
 
-The `Solvers` block here preserves the last example's
-[BoomerAMG](https://hypre.readthedocs.io/en/latest/solvers-boomeramg.html)
-preconditioner but swaps the `main` solver for
-[`MFEMHyperPCG`](https://mooseframework.inl.gov/source/mfem/solvers/MFEMHyprePCG.html).
-While a generalized minimal residual method (GMRES) approach used previously
-would still solve this example, a preconditioned conjugate gradient (PCG)
-approach is better suited to this problem.
+!listing test/tests/electromagnetics/solenoid/coil_magnetostatic.i block=Solvers
 
-With the positive elastic constants in this example and one end clamped, the
-stiffness matrix is symmetric positive definite. Positive definite means every
-displacement allowed by the beam stores positive strain energy. For this beam,
-that holds because:
+### MultiApps and Transfers
 
-- Both materials have elastic constants that give positive energy when strained.
-- Clamping one end prevents rigid body translations and rotations, which would
-  otherwise allow displacement without storing energy.
+The ability to utilize multiple MOOSE applications to run a simulation is one
+of its most powerful features.The `MultiApps` block runs another input file as
+part of a simulation. `FullSolveMultiApp` completes the solve in
+`coil_open_coil_source.i`, which calculates the current density in the coil. `execute_on = INITIAL` runs this before the main magnetic solve.
 
-PCG solvers exploit this structure and allows for less computational overhead
-than the more general GMRES solver.
+`MultiAppMFEMCopyTransfer` then copies that field into the main problem.
+`from_multi_app` selects the sub-application, `source_variables` names the
+variable to be copied, and `variables` names the receiving variable in the
+current input file. Both are called `current_density` here. This is a direct
+copy, so the meshes and field spaces must use same `ND` space.
 
-!listing test/tests/mfem/kernels/linearelasticity.i block=Solvers
+!listing test/tests/electromagnetics/solenoid/coil_magnetostatic.i block=MultiApps Transfers
 
-### Print Level
+## Running the Problem
 
-Also set within the `Solvers` block is the `print_level` option. This dictates
-what information about the simulation is output to the terminal as it runs.
-The meaning of each option is as follows:
+With `MOOSE_DIR` pointing to your MOOSE source checkout, run the following from
+the Canary repository root:
 
-| print_level | BoomerAMG output                 |
-| ----------- | -------------------------------- |
-| `0`         | None                             |
-| `1`         | Setup information                |
-| `2`         | Solve information                |
-| `3`         | Both setup and solve information |
+```bash
+cd test/tests/electromagnetics/solenoid
+"$MOOSE_DIR/test/moose_test-opt" -i coil_magnetostatic.i
+# magnetic field output: OutputData/CurlCurl
+```
+
+`MFEMParaViewDataCollection` writes the fields for viewing in ParaView.
+
+!content pagination previous=getting_started/example-3.md
