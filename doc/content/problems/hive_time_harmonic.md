@@ -92,7 +92,7 @@ of $\vec{A}$ on the edges of a spanning tree to zero, which fixes $\psi$ by inte
 tree is grown from the edges already fixed by the boundary condition on $\vec{A}$ and from the target, which
 seed it but are not themselves gauged:
 
-!listing canary/test/tests/electromagnetics/hive/time-harmonic/ComplexAVForm.i block=Constraints
+!listing canary/test/tests/electromagnetics/hive/time-harmonic/ComplexAVForm_base.i block=Constraints
 
 The gauge picks one $\vec{A}$, and with it one $V$ inside the coil, among many that are physically the same.
 $\vec{B}$, $\vec{E}$, $\vec{J}$ and everything derived from them are unchanged by it. The spanning tree is built
@@ -161,13 +161,21 @@ $\tfrac{1}{2} \sigma_t \lvert \vec{E} \rvert^2$, is computed with the conductivi
 The complex system is solved directly with MUMPS. It takes about 14 s on one process and 7 s on four, and
 needs about 4 GB of memory on one process.
 
+The problem is set out in `ComplexAVForm_base.i`:
+
+!listing canary/test/tests/electromagnetics/hive/time-harmonic/ComplexAVForm_base.i
+
+which `ComplexAVForm.i` includes, setting the orders of the spaces and the names of the outputs:
+
 !listing canary/test/tests/electromagnetics/hive/time-harmonic/ComplexAVForm.i
 
 ## Files id=files
 
 | File | Role |
 | :- | :- |
-| `ComplexAVForm.i` | The solve. This is the input to run. |
+| `ComplexAVForm.i` | The solve, at first order. This is the input to run, and the one the tests run. |
+| `ComplexAVForm_second_order.i` | The solve at second order, which needs about 23 GB on one process (see [Mesh Resolution](#resolution)). |
+| `ComplexAVForm_base.i` | The problem both of them include: everything but the orders of the spaces and the outputs. |
 | `vac_oval_coil_solid_target_coarse_labelled_exterior.e` | The mesh, with the `terminal_plane_insulator` sideset added. |
 | `add_insulator_sideset.py` | Adds the `terminal_plane_insulator` sideset to a mesh that lacks it. Needs only scipy. |
 | `plot_hive_heating.py` | Renders the figure below with ParaView's `pvbatch`. |
@@ -274,7 +282,9 @@ each way of resolving the skin has a cost:
 - Two layers of prisms bring the error to 1% to 2% with only 1.4% more elements, but make the mesh a mix of
   tetrahedra and prisms.
 - Second order elements on this mesh need about 42 GB for the direct solver, MUMPS, which MFEM-MOOSE runs only
-  in core.
+  in core, when it factorizes the equivalent real system. In complex arithmetic they need about 23 GB, and
+  `ComplexAVForm_second_order.i` solves the problem that way, but only with a version of MOOSE whose `MFEMMUMPS`
+  has the `complex_arithmetic` option.
 
 ## Notes id=notes
 

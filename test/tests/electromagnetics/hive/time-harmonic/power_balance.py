@@ -3,7 +3,10 @@
 
 Run ComplexAVForm.i with its ParaView output enabled (the default), then
 
-    pvbatch power_balance.py [OutputData]
+    pvbatch power_balance.py [OutputData] [HIVETimeHarmonic]
+
+where the second argument is the file base of the ParaView output, and the CSV output is
+that followed by CSV, so HIVETimeHarmonicSecondOrder checks ComplexAVForm_second_order.i.
 
 The source delivers S = ½ V̄ I through coil_in, where V̄ is the mean of the electric
 potential over the terminal and I the current, as the current density is uniform there.
@@ -33,13 +36,14 @@ RADIUS = 5e-3  # m, a little more than the terminal; coil_out is 50 mm away
 
 here = os.path.dirname(os.path.abspath(__file__))
 output = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "OutputData")
+base = sys.argv[2] if len(sys.argv) > 2 else "HIVETimeHarmonic"
 
-with open(os.path.join(output, "HIVETimeHarmonicCSV.csv")) as f:
+with open(os.path.join(output, f"{base}CSV.csv")) as f:
     pps = list(csv.DictReader(f))[-1]
 power = float(pps["CoilJoulePower"]) + float(pps["TargetJoulePower"])
 reactive = 2 * OMEGA * float(pps["MagneticEnergy"])
 
-reader = PVDReader(FileName=glob.glob(os.path.join(output, "HIVETimeHarmonic", "Run0", "*.pvd"))[0])
+reader = PVDReader(FileName=glob.glob(os.path.join(output, base, "Run0", "*.pvd"))[0])
 time = reader.TimestepValues[-1]
 coil = Threshold(Input=reader, Scalars=["CELLS", "attribute"])
 coil.LowerThreshold = coil.UpperThreshold = COIL
