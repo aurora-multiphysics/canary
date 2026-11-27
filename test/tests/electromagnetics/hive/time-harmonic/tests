@@ -1,0 +1,39 @@
+[Tests]
+  design = 'MFEMComplexTreeCotreeGaugeEssentialConstraint.md'
+  issues = '#108' # TODO: point at the issue/PR tracking the electromagnetic benchmark work
+  [HIVE_Time_Harmonic]
+    requirement = 'The system shall compute the time-harmonic induction heating of a solid target '
+                  'by a current-driven oval coil at 100 kHz, with an A-V formulation in which a '
+                  'tree-cotree gauge on the vacuum and coil removes the null space of the magnetic '
+                  'vector potential, and the electric potential is held at zero outside the coil by '
+                  'an essential constraint that leaves it free on the coil surface,'
+    [Serial]
+      type = 'CSVDiff'
+      input = 'ComplexAVForm.i'
+      csvdiff = 'OutputData/HIVETimeHarmonicCSV.csv
+                 OutputData/HIVETimeHarmonicCSV_terminal_voltage_0001.csv'
+      cli_args = 'Outputs/ParaViewDataCollection/enable=false'
+      capabilities = 'mfem'
+      compute_devices = 'cpu'
+      max_parallel = 1
+      recover = false
+      detail = 'reproducing the Joule power in the coil and target, the magnetic energy, the '
+               'terminal voltage and the gauge-dependent vector potential in the vacuum, and'
+    []
+    [Parallel]
+      type = 'CSVDiff'
+      input = 'ComplexAVForm.i'
+      csvdiff = 'OutputData/HIVETimeHarmonicCSV.csv
+                 OutputData/HIVETimeHarmonicCSV_terminal_voltage_0001.csv'
+      cli_args = 'Outputs/ParaViewDataCollection/enable=false'
+      capabilities = 'mfem'
+      compute_devices = 'cpu'
+      min_parallel = 4
+      max_parallel = 4
+      recover = false
+      prereq = 'HIVE_Time_Harmonic/Serial'
+      detail = 'reproducing the same results on four processes, the gauge being independent of the '
+               'partitioning of the mesh.'
+    []
+  []
+[]
