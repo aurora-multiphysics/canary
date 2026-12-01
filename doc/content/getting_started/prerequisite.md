@@ -19,4 +19,6 @@
   - And work through at least
     [Example 1: As Simple As It Gets](https://mooseframework.inl.gov/getting_started/examples_and_tutorials/examples/ex01_inputfile.html)
 
+- Docker Engine [installed](https://docs.docker.com/get-docker/engine/)
+
 !content pagination next=getting_started/example-1.md

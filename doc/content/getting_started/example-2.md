@@ -84,13 +84,14 @@ the `AuxVariables` and `AuxKernels` block.
 
 ## Running the Problem
 
-This example can be run by using the following commands from your MOOSE
-repository root:
+This example can be started in an active
+[Canary container](getting_started/container-instructions.md)
+by running the following from the MOOSE repository root:
 
 ```bash
 # Go to test directory
 cd test
-./moose_test-opt -i tests/mfem/kernels/heattransfer.i
+/opt/moose/bin/moose_test-opt -i tests/mfem/kernels/heattransfer.i
 # output expected in:
 # <moose-root>/test/OutputData/HeatTransfer
 ```

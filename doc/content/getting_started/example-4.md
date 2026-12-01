@@ -92,12 +92,13 @@ copy, so the meshes and field spaces must use same `ND` space.
 
 ## Running the Problem
 
-With `MOOSE_DIR` pointing to your MOOSE source checkout, run the following from
-the Canary repository root:
+This example can be started in an active
+[Canary container](getting_started/container-instructions.md)
+by running the following from the Canary repository root:
 
 ```bash
 cd test/tests/electromagnetics/solenoid
-"$MOOSE_DIR/test/moose_test-opt" -i coil_magnetostatic.i
+/opt/moose/bin/moose_test-opt -i coil_magnetostatic.i
 # magnetic field output: OutputData/CurlCurl
 ```
 
