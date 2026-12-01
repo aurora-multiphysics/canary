@@ -21,4 +21,4 @@
 
 - Docker Engine [installed](https://docs.docker.com/get-docker/engine/)
 
-!content pagination next=getting_started/tutorial-1.md
+!content pagination next=getting_started/example-1.md
