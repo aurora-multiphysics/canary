@@ -1,22 +1,35 @@
 # Example 1: Simple Diffusion
 
-The aim of this example is to demystify MOOSE-MFEM scripts and explain the main
-differences between MOOSE with MFEM and standard MOOSE. Some basic familiarity
-with MOOSE input files with be assumed. Specifically, we will talk through the
-differences between the standard static
-[MOOSE diffusion example](https://mooseframework.inl.gov/getting_started/examples_and_tutorials/examples/ex01_inputfile.html)
+The aim of this example is to demystify MOOSE-MFEM input files. We will work
+through a steady diffusion problem on a mug-shaped mesh with no volumetric
+source. If you would like to compare how the two backends set up diffusion,
+see the
+[standard MOOSE tutorial](https://mooseframework.inl.gov/getting_started/examples_and_tutorials/examples/ex01_inputfile.html)
 and the
-[MOOSE-MFEM diffusion example](https://mooseframework.inl.gov/syntax/MFEM/SteadyStateDiffusion.html)
-input files. MFEM solver based input files use some extra blocks and kernels
-which may look unfamiliar compared with a standard input file.
+[MOOSE-MFEM diffusion example](https://mooseframework.inl.gov/syntax/MFEM/SteadyStateDiffusion.html).
 
 ## Input File
+
+If you are used to setting up a model in COMSOL or Ansys, the same choices are
+made here in named blocks.
+
+- `[Mesh]` loads the mesh and its regions and boundaries.
+- `[Variables]` names the fields to solve for, and `[FESpaces]` defines the
+  elements used to represent them.
+- `[Kernels]` and `[BCs]` set up the equations, loads and boundary conditions.
+- `[Executioner]` selects the study type, such as steady or transient, and
+  `[Solvers]` sets the solution method.
+- `[AuxVariables]` and `[AuxKernels]` define derived fields. `[Outputs]` selects
+  how to save the results.
+
+Within a block, entries such as `[diff]` have names that are user defined. Each
+block must be closed with a trailing `[]`.
 
 ### [Mesh](https://mooseframework.inl.gov/syntax/Mesh/)
 
 Firstly, for any FEM simulation, we need to mesh over our domain. This can be
 done either with an auto-generated mesh or an externally generated mesh file.
-Here our example opts to us a pre-generated mesh which is loaded using
+Here our example uses a pre-generated mesh which is loaded using
 [`MFEMFileMesh`](https://mooseframework.inl.gov/source/mfem/mesh/MFEMFileMesh.html).
 
 !listing test/tests/mfem/kernels/diffusion.i block=Mesh
@@ -83,6 +96,8 @@ Here we are solving a diffusion problem so we will call our physics kernel
 `diff`. For this there is an easy choice for the type as we can utilize the
 pre-existing
 [`MFEMDiffusionKernel`](https://mooseframework.inl.gov/source/mfem/kernels/MFEMDiffusionKernel.html).
+The line `variable = concentration` adds the diffusion term to the
+concentration equation. With no `coefficient` specified, the kernel uses 1.
 
 !listing test/tests/mfem/kernels/diffusion.i start=[Kernels] end=[Solvers]
 
@@ -100,12 +115,10 @@ post-processing step by setting `execute_on` to `TIMESTEP_END`.
 
 ### [BCs](https://mooseframework.inl.gov/syntax/BCs/index.html)
 
-For boundary conditions to keep our example simple we will set our variable `u`
-to 1 at the bottom and 0 at the top of our mesh. We can do so in our input file
-by simply specifying top and bottom boundaries in the `BCs` section of the
-MOOSE input file. The type to select for a constant value boundary condition
-used with an MFEM solver is
-[`MFEMScalarDirichletBC`](https://mooseframework.inl.gov/source/bcs/DirichletBC.html).
+To keep our example simple, we set `concentration` to 1 at the bottom and 0 at
+the top of the mesh. The `boundary` parameter selects a named surface from the
+mesh, and `coefficient` gives the prescribed value. The type we use is
+[`MFEMScalarDirichletBC`](https://mooseframework.inl.gov/source/mfem/bcs/MFEMScalarDirichletBC.html).
 
 You might wonder what happens to the other boundaries which are unspecified
 here. These are set to natural (zero flux) Neumann boundary conditions by
@@ -124,14 +137,14 @@ block defines the mathematical operators, and the
 [`Solvers`](https://mooseframework.inl.gov/syntax/Solvers/index.html)
 block defines how those matrices are utilized.
 
-The primary solver is specified under `main`. Here we decided to use
+We have named the primary solver `main`. Here we use
 [`MFEMHypreGMRES`](https://mooseframework.inl.gov/moose/source/mfem/solvers/MFEMHypreGMRES.html)
 which applies a generalized minimal residual method
 ([GMRES](https://en.wikipedia.org/wiki/Generalized_minimal_residual_method))
 to approximate the solution. Understanding the specific choice of solver is not
 important to our example. Also defined within `main` is the linear convergence
-tolerance `l_tol`, the max linear iterations `l_max_its`, and a
-pre-conditioning kernel.
+tolerance `l_tol`, the max linear iterations `l_max_its`, and the name of the
+preconditioner.
 
 Pre-conditioners are used to lower the iterations required to converge the
 solution of a given problem. Their aim is not to calculate the solution itself
@@ -186,11 +199,11 @@ vector post-processors [here](https://mooseframework.inl.gov/syntax/Postprocesso
 
 ### Outputs
 
-There are several MFEM specific outputs defined in this block with the `CSV`
-type selected as the active output type. Users are free to experiment with the
-other types. Notably
-[`ParaviewDataCollection`](https://docs.mfem.org/4.8/classmfem_1_1ParaViewDataCollection.html)
-provides output suitable for viewing via ParaView (seen below).
+There are several outputs defined in this block. The `active` setting selects
+which named entries to use. `CSV` writes the concentration norm and line
+samples, and
+[`ParaViewDataCollection`](https://docs.mfem.org/4.8/classmfem_1_1ParaViewDataCollection.html)
+writes the fields for viewing in ParaView.
 
 !listing test/tests/mfem/kernels/diffusion.i block=Outputs
 
@@ -208,11 +221,13 @@ cd test
 # <moose-root>/test/OutputData/ParaViewDataCollection/Run<N>/
 ```
 
-By default this will generate a csv results file. If `active` in the `Output`
-block is changed to `ParaViewDataCollection` the output can be viewed from
-Paraview.
+To view the result in ParaView, add `Outputs/active=ParaViewDataCollection` to
+the command above. Open `OutputData/ParaViewDataCollection/Run<N>/Run<N>.pvd`,
+in paraview click **Apply**, and select `concentration` in the **Color By**
+menu. You should see the concentration fall from 1 at the bottom to 0 at the
+top.
 
 !style halign=center
-!media media/example-1-paraview.png style=width:70% alt=The concentration solution to diffusion.i displayed in paraview. The mug has a smooth gradient from the values of 1 at the top to 0 at the bottom.
+!media media/example-1-paraview.png style=width:70% alt=Concentration falls from 1 at the bottom to 0 at the top of the mug.
 
 !content pagination previous=getting_started/prerequisite.md next=getting_started/example-2.md
