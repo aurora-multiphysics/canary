@@ -216,9 +216,13 @@ by running the following from the MOOSE repository root:
 ```bash
 # Go to test directory
 cd test
+<<<<<<< HEAD
 /opt/moose/bin/moose_test-opt -i tests/mfem/kernels/diffusion.i
 # output expected in:
 # <moose-root>/test/OutputData/ParaViewDataCollection/Run<N>/
+=======
+./moose_test-opt -i tests/mfem/kernels/diffusion.i
+>>>>>>> 5c2ad7c74e (Refactor guidance as a whole)
 ```
 
 To view the result in ParaView, add `Outputs/active=ParaViewDataCollection` to
