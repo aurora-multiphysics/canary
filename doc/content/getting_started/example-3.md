@@ -11,28 +11,28 @@ multiple materials with different parameters.
 
 ### Mesh and Boundaries
 
-The problem setup is a bar composed of of two imaginary materials Rigidium and
-Bendium with self-explanatory material properties. The bar will be fixed at one
-end face and a uniform force applied across the opposite end face.
+The problem setup is a bar made of two imaginary materials, Rigidium and
+Bendium. The bar is fixed at one end face and a uniform traction is applied
+across the opposite end face.
 
 To define this problem in a moose input file we start by familiarly loading a
 mesh file and applying relevant boundary conditions. This comes with boundary
 labels defined in the `.mesh` file, on which we will define the following
 boundary conditions:
 
-| Boundary label | Location              | Boundary condition in this example              |
-| -------------- | --------------------- | ----------------------------------------------- |
-| `1`            | End face at $x = 0$   | Fixed displacement: $u_x = u_y = u_z = 0$       |
-| `2`            | End face at $x = 8$   | Uniform load in $-z$ direction: $(0, 0, -0.01)$ |
-| `3`            | Remaining outer faces | Traction-free (the natural boundary condition)  |
+| Boundary label | Location              | Boundary condition in this example                     |
+| -------------- | --------------------- | ------------------------------------------------------ |
+| `1`            | End face at $x = 0$   | Fixed displacement $u_x = u_y = u_z = 0$               |
+| `2`            | End face at $x = 8$   | Uniform traction $(0, 0, -0.01)$ in the $-z$ direction |
+| `3`            | Remaining outer faces | Traction-free (the natural boundary condition)         |
 
 Some settings under the `Mesh` block are so far unseen in these examples.
 
 - `uniform_refine` defines how many refining passes are made to subdivide each
   element into a smaller element. This allows for the user to select a finer
   mesh without regenerating the mesh file.
-- `displacement` defines which variable describes the mesh's deformation so
-  that the mesh can deform appropriately.
+- `displacement` names the field used to move the mesh after the solve, so
+  ParaView can display the deformed shape directly.
 
 !listing test/tests/mfem/kernels/linearelasticity.i block=Mesh BCs
 
@@ -48,6 +48,9 @@ of the mesh. These properties are defined via three settings:
 - `prop_names` labels the properties being created
 - `prop_values` assigns a value to the properties named
 - `block` assigns the defined properties to a specific mesh block
+
+Block 1 is the stiffer half from $x=0$ to $x=4$ (Rigidium). Block 2 runs from
+$x=4$ to the loaded end at $x=8$ (Bendium).
 
 !listing test/tests/mfem/kernels/linearelasticity.i block=FunctorMaterials
 
@@ -70,16 +73,19 @@ have not exposed.
 
 Luckily for us there is the existing physics kernel
 [`MFEMLinearElasticityKernel`](https://mooseframework.inl.gov/source/mfem/kernels/MFEMLinearElasticityKernel.html)
-for solving linear elastic problems with MFEM spaces. This does require the
-extra definition of two material properties `lambda` and `mu` which here we set
-to the corresponding functor material property names.
+for solving linear elastic problems with MFEM spaces. It takes the two
+parameters `lambda` and `mu` from the functor materials above. If you start
+with Young's modulus $E$ and Poisson's ratio $\nu$, you can convert them using
+
+!equation
+\lambda = \frac{E\nu}{(1+\nu)(1-2\nu)}, \qquad \mu = \frac{E}{2(1+\nu)}.
 
 !listing test/tests/mfem/kernels/linearelasticity.i block=Kernels
 
 The `Solvers` block here preserves the last example's
 [BoomerAMG](https://hypre.readthedocs.io/en/latest/solvers-boomeramg.html)
 preconditioner but swaps the `main` solver for
-[`MFEMHyperPCG`](https://mooseframework.inl.gov/source/mfem/solvers/MFEMHyprePCG.html).
+[`MFEMHyprePCG`](https://mooseframework.inl.gov/source/mfem/solvers/MFEMHyprePCG.html).
 While a generalized minimal residual method (GMRES) approach used previously
 would still solve this example, a preconditioned conjugate gradient (PCG)
 approach is better suited to this problem.
@@ -121,7 +127,25 @@ repository root:
 cd test
 ./moose_test-opt -i tests/mfem/kernels/linearelasticity.i
 # output expected:
-# <moose-root>/test/LinearElasticity.csv
+# <moose-root>/test/OutputData/LinearElasticity.csv
 ```
+
+The CSV contains the $L^2$ norm of the displacement field over the whole bar.
+The reference value in the final row is about 1.05068.
+
+To see the deformed bar, add the following entry inside `[Outputs]` alongside
+the existing `[CSV]` entry.
+
+```text
+[ParaViewDataCollection]
+  type = MFEMParaViewDataCollection
+  file_base = OutputData/LinearElasticity
+[]
+```
+
+After rerunning, open `OutputData/LinearElasticity/Run<N>/Run<N>.pvd` in
+ParaView, click **Apply**, and go to the final timestep. Color by the Z
+component of `displacement` to see the fixed end stay in place while the
+loaded end bends downward.
 
 !content pagination previous=getting_started/example-1.md next=getting_started/example-4.md previous=getting_started/example-2.md
