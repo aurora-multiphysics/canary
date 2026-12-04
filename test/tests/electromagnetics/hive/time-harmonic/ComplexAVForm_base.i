@@ -109,7 +109,7 @@ coil_current_density = '${fparse coil_current / terminal_area}'
     type = MFEMComplexVariable
     fespace = HDivFESpace
   []
-  [target_joule_heating_density] # ½σ|E|² with the conductivity of the target
+  [joule_heating_density] # Time-averaged ½σ|E|², zero in the vacuum
     type = MFEMComplexVariable
     fespace = L2FESpace
   []
@@ -275,12 +275,18 @@ coil_current_density = '${fparse coil_current / terminal_area}'
     scale_factors_real = '-1.0 0.0'
     scale_factors_imag = '0.0 -${angfreq}'
   []
+  # The L2 projection makes the integral of the density over each element the Joule power
+  # dissipated in it, which sampling it at the nodes does not across a skin depth thinner than
+  # the elements. With σ as the coefficient, the density is that of the coil in the coil, of
+  # the target in the target, and zero in the vacuum, where E is not determined.
   [½σE·E*]
     type = MFEMComplexInnerProductAux
-    variable = target_joule_heating_density
+    variable = joule_heating_density
     first_source_vec = e_field
     second_source_vec = e_field
-    scale_factor_real = '${fparse sigma_target/2}'
+    coefficient = sigma
+    scale_factor_real = 0.5
+    projection = l2
   []
 []
 

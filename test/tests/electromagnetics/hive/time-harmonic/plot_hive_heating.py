@@ -51,7 +51,7 @@ view.Background = [1, 1, 1]
 view.UseColorPaletteForBackground = 0
 
 log_heating = Calculator(Input=block(TARGET), ResultArrayName="log_heating")
-log_heating.Function = "log10(max(target_joule_heating_density_real, 1))"
+log_heating.Function = "log10(max(joule_heating_density_real, 1))"
 target = Show(log_heating, view)
 ColorBy(target, ("POINTS", "log_heating"))
 heating = GetColorTransferFunction("log_heating")

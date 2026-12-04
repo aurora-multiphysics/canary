@@ -150,11 +150,15 @@ The voltage of `coil_in` is gauge invariant, since $\psi$ vanishes there, but `V
 It is there to show that the gauge fixes $\vec{A}$, and the tests compare it so that they would fail without
 the gauge.
 
-Two of the fields need care outside the conductors. $\vec{E}$ is the electric field in the coil and the target,
-but not in the vacuum: there the eddy current model does not determine it, and in the layer of vacuum elements
-touching the coil $\nabla V$ carries the drop of $V$ to zero. `target_joule_heating_density`, whose real part is
-$\tfrac{1}{2} \sigma_t \lvert \vec{E} \rvert^2$, is computed with the conductivity of the target everywhere, as
-`MFEMComplexInnerProductAux` takes only a constant scale, so it is the heating density only in the target.
+$\vec{E}$ needs care outside the conductors. It is the electric field in the coil and the target, but not in
+the vacuum: there the eddy current model does not determine it, and in the layer of vacuum elements touching the
+coil $\nabla V$ carries the drop of $V$ to zero. `joule_heating_density`, whose real part is the time-averaged
+$\tfrac{1}{2} \sigma \lvert \vec{E} \rvert^2$, takes $\sigma$ as its coefficient, so it is the heating density
+of the coil in the coil and of the target in the target, and zero in the vacuum. It is projected in the $L^2$
+sense (`projection = l2`) rather than sampled at the nodes of its space: the skin is thinner than the elements,
+and only the projection keeps the power in each element equal to the power dissipated there, as a heat source
+for a thermal model needs. Sampled at the centres of the elements, it carried 7.5% less power into the target
+than `TargetJoulePower`.
 
 ## Solver id=solver
 
@@ -291,6 +295,6 @@ each way of resolving the skin has a cost:
 The test suite runs the solve on one process and on four, in about 17 s and 9 s, and compares all of the
 postprocessors and the terminal voltage, `VacuumVectorPotential` included.
 
-`target_joule_heating_density` is the heat source for a thermal model of the target. Restricting it, and
-$\nabla V$, to the blocks where they mean something would need complex variables on a submesh to be
-transferable to the parent mesh, which MFEM-MOOSE does not yet support for complex problems.
+`joule_heating_density` is the heat source for a thermal model of the target. Restricting $\nabla V$ to the
+coil, where it means something, would need complex variables on a submesh to be transferable to the parent
+mesh, which MFEM-MOOSE does not yet support for complex problems.

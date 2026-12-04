@@ -29,7 +29,9 @@
 #
 # - The ParaView output is written as quadratic Lagrange cells, so the fields are
 #   kept at second order rather than sampled at the vertices. Reading it needs
-#   ParaView 5.5 or later.
+#   ParaView 5.5 or later. ParaView integrates such cells as if they were linear,
+#   which overstated the power in joule_heating_density, as it was before its L2
+#   projection, by 30%: take integrals from the postprocessors instead.
 #
 # - Output goes to OutputData/HIVETimeHarmonicSecondOrder and
 #   OutputData/HIVETimeHarmonicSecondOrderCSV, so as not to overwrite the first order
