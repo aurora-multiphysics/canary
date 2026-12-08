@@ -16,7 +16,7 @@ Mesh | `ParMesh` with one `UniformRefinement()` | [MFEMFileMesh] with `parallel_
 FE Collection/Space | `H1_FECollection` of order 1 | [MFEMScalarFESpace] with `fec_type = H1` |
 Dirichlet BCs | `GetBoundaryTrueDofs()` with `x = 0` | [MFEMScalarDirichletBC], on all boundaries by default |
 Diffusion Integrator | `DiffusionIntegrator` | [MFEMDiffusionKernel] |
-Domain LF Integrator| `DomainLFIntegrator` with coefficient 1 | [MFEMDomainLFKernel] |
+Domain LF Integrator | `DomainLFIntegrator` with coefficient 1 | [MFEMDomainLFKernel] |
 CG Solver | `CGSolver` preconditioned by `HypreBoomerAMG` | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG] |
 
 The regression test uses [MFEML2Error] to evaluate the solution's $L^2$ norm and compares it with the
