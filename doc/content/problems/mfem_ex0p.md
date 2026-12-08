@@ -10,7 +10,7 @@ MFEM example. It solves the Poisson problem
 with $u = 0$ on the boundary of MFEM's two-dimensional `star.mesh`, refined once in parallel, using
 first-order $H^1$ elements. Each step of `ex0p` maps onto one object in the input:
 
-| `ex0p.cpp` | MOOSE input |
+| MFEM input | MOOSE input |
 | :- | :- |
 | `ParMesh` with one `UniformRefinement()` | [MFEMFileMesh] with `parallel_refine = 1` |
 | `H1_FECollection` of order 1 | [MFEMScalarFESpace] with `fec_type = H1` |
@@ -19,10 +19,8 @@ first-order $H^1$ elements. Each step of `ex0p` maps onto one object in the inpu
 | `DomainLFIntegrator` with coefficient 1 | [MFEMDomainLFKernel] |
 | `CGSolver` preconditioned by `HypreBoomerAMG` | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG] |
 
-The test compares the $L^2$ norm of the solution, from [MFEML2Error] with `function = 0`, against
-the value $\|u\|_{L^2} = 0.37438237056131$ printed by `ex0p` after adding `x.ComputeL2Error(zero)`
-with a zero `ConstantCoefficient` at the end of the example. Run with `OMP_NUM_THREADS=1`, `ex0p`
-also takes the same CG iterations as this input, with identical residuals.
+The regression test uses [MFEML2Error] to evaluate the solution's $L^2$ norm and compares it with the 
+reference value from the reference ex0p output.
 
 !listing canary/test/tests/mfem/ex0p/ex0p.i
 
