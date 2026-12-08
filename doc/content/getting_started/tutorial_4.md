@@ -20,7 +20,7 @@ The central core is a separate mesh region. All three blocks use a reluctivity
 of 1, where reluctivity is the inverse of magnetic permeability.
 
 !style halign=center
-!media media/example-4-mesh.png style=width:70% alt=A red translucent box around a white solenoid with a green cylinder suspended running through its core. The solenoid has four turns before its wires break the spiral and meet the top surface of the red box.
+!media media/tutorial-4-mesh.png style=width:70% alt=A red translucent box around a white solenoid with a green cylinder suspended running through its core. The solenoid has four turns before its wires break the spiral and meet the top surface of the red box.
 
 ### Field Spaces and Curl
 
@@ -46,7 +46,7 @@ mesh for the box and the solenoid. Surface 3 (pink) corresponds to the
 remaining sides of the box.
 
 !style halign=center
-!media media/example-4-surfaces.png style=width:70% alt=A box with surfaces marked in different colour. Two circles on the top side yellow and blue marking where the solenoid breaks the surface.
+!media media/tutorial-4-surfaces.png style=width:70% alt=A box with surfaces marked in different colour. Two circles on the top side yellow and blue marking where the solenoid breaks the surface.
 
 `MFEMVectorTangentialDirichletBC` applies a Dirichlet boundary for the
 tangential component of `a_field` on boundaries 1, 2, and 4. The
@@ -126,4 +126,4 @@ Go to the final timestep and color by the magnitude of `b_field`. A slice
 through the coil axis shows the flux density inside the coil and in the
 surrounding domain. To see its direction, add glyphs oriented by `b_field`.
 
-!content pagination previous=getting_started/example-3.md
+!content pagination previous=getting_started/tutorial-3.md
