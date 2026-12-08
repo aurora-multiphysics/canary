@@ -100,12 +100,12 @@
     fespace = HCurlFESpace
     singular = true
   []
-  [gmres]  
+  [gmres]
     type = MFEMHypreGMRES
     preconditioner = ams
     l_tol = 1e-5
     l_max_its = 100
-[]
+  []
 []
 
 [Executioner]
