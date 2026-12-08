@@ -149,4 +149,4 @@ ParaView, click **Apply**, and go to the final timestep. Color by the Z
 component of `displacement` to see the fixed end stay in place while the
 loaded end bends downward.
 
-!content pagination previous=getting_started/example-1.md next=getting_started/example-4.md previous=getting_started/example-2.md
+!content pagination previous=getting_started/tutorial-1.md next=getting_started/tutorial-4.md previous=getting_started/tutorial-2.md

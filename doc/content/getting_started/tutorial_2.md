@@ -110,4 +110,4 @@ temperature changes between the bottom and the top of the mug. The bottom
 stays at 1, and the top warms from about 0.445 at time 2 to 0.498 at time 6,
 approaching the surrounding temperature of 0.5 over these three steps.
 
-!content pagination previous=getting_started/example-1.md next=getting_started/example-3.md
+!content pagination previous=getting_started/tutorial-1.md next=getting_started/tutorial-3.md

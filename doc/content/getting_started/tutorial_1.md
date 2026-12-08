@@ -232,6 +232,6 @@ menu. You should see the concentration fall from 1 at the bottom to 0 at the
 top.
 
 !style halign=center
-!media media/example-1-paraview.png style=width:70% alt=Concentration falls from 1 at the bottom to 0 at the top of the mug.
+!media media/tutorial-1-paraview.png style=width:70% alt=Concentration falls from 1 at the bottom to 0 at the top of the mug.
 
-!content pagination previous=getting_started/prerequisite.md next=getting_started/example-2.md
+!content pagination previous=getting_started/prerequisite.md next=getting_started/tutorial-2.md
