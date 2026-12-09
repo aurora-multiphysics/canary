@@ -15,16 +15,16 @@ refined uniformly in serial as many times as keeps it at or under 1,000 elements
 the 20 elements of `star.mesh`, and then twice more in parallel, giving 10,400 unknowns with
 lowest-order Raviart-Thomas elements. Each step of `ex4p` maps onto one object in the input:
 
-| `ex4p.cpp` | MOOSE input |
-| :- | :- |
-| Two serial and two parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 2` and `parallel_refine = 2` |
-| `RT_FECollection` of order 0 | [MFEMVectorFESpace] with `fec_type = RT` and `fec_order = CONSTANT` |
-| `F_exact()` and `f_exact()` | [ParsedVectorFunction] objects `F_exact` and `f_exact` |
-| All boundary attributes essential, with `x` projected from `F_exact()` | [MFEMVectorNormalDirichletBC] with `F_exact` |
-| `DivDivIntegrator` | [MFEMDivDivKernel] |
-| `VectorFEMassIntegrator` | [MFEMVectorFEMassKernel] |
-| `VectorFEDomainLFIntegrator` with `f_exact()` | [MFEMVectorFEDomainLFKernel] with `f_exact` |
-| `CGSolver` preconditioned by `HypreAMS` | [MFEMCGSolver] preconditioned by [MFEMHypreAMS] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | Two serial and two parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 2` and `parallel_refine = 2` |
+| FE Collection/Space | `RT_FECollection` of order 0 | [MFEMVectorFESpace] with `fec_type = RT` and `fec_order = CONSTANT` |
+| Functions | `F_exact()` and `f_exact()` | [ParsedVectorFunction] objects `F_exact` and `f_exact` |
+| Dirichlet BCs | All boundary attributes essential, with `x` projected from `F_exact()` | [MFEMVectorNormalDirichletBC] with `F_exact` |
+| Div Div Integrator | `DivDivIntegrator` | [MFEMDivDivKernel] |
+| Mass Integrator | `VectorFEMassIntegrator` | [MFEMVectorFEMassKernel] |
+| Domain LF Integrator | `VectorFEDomainLFIntegrator` with `f_exact()` | [MFEMVectorFEDomainLFKernel] with `f_exact` |
+| CG Solver | `CGSolver` preconditioned by `HypreAMS` | [MFEMCGSolver] preconditioned by [MFEMHypreAMS] |
 
 `ex4p` preconditions with AMS on two-dimensional meshes, as here, and with ADS on three-dimensional
 ones. The parsed functions take $\kappa$ as `3.141592653589793`, which is the double nearest to
