@@ -17,16 +17,16 @@ $H(\mathrm{curl})$ in three ways:
 The gradient of an $H^1$ function already lies in $H(\mathrm{curl})$, so the first two agree. Each
 step of `ex24p` maps onto one object in the input:
 
-| `ex24p.cpp` | MOOSE input |
-| :- | :- |
-| Two serial and one parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 2` and `parallel_refine = 1` |
-| `H1_FECollection` and `ND_FECollection` of order 1 | [MFEMScalarFESpace] and [MFEMVectorFESpace] |
-| `ProjectCoefficient()` of $p$ in $H^1$ | Auxiliary variable `p` with an [MFEMScalarIC] |
-| `VectorFEMassIntegrator` | [MFEMVectorFEMassKernel] |
-| `MixedVectorGradientIntegrator` applied to $p$ | [MFEMMixedVectorGradientKernel] with `trial_variable = p` |
-| `ParDiscreteLinearOperator` with `GradientInterpolator` | [MFEMGradAux] |
-| `ProjectCoefficient()` of $\nabla p$ in $H(\mathrm{curl})$ | Auxiliary variable with an [MFEMVectorIC] |
-| `ComputeL2Error()` against $\nabla p$ | [MFEMVectorL2Error] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | Two serial and one parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 2` and `parallel_refine = 1` |
+| FE Collections/Spaces | `H1_FECollection` and `ND_FECollection` of order 1 | [MFEMScalarFESpace] and [MFEMVectorFESpace] |
+| Scalar Field | `ProjectCoefficient()` of $p$ in $H^1$ | Auxiliary variable `p` with an [MFEMScalarIC] |
+| Mass Integrator | `VectorFEMassIntegrator` | [MFEMVectorFEMassKernel] |
+| Mixed Gradient Integrator | `MixedVectorGradientIntegrator` applied to $p$ | [MFEMMixedVectorGradientKernel] with `trial_variable = p` |
+| Discrete Gradient | `ParDiscreteLinearOperator` with `GradientInterpolator` | [MFEMGradAux] |
+| Exact Gradient | `ProjectCoefficient()` of $\nabla p$ in $H(\mathrm{curl})$ | Auxiliary variable with an [MFEMVectorIC] |
+| L2 Error | `ComputeL2Error()` against $\nabla p$ | [MFEMVectorL2Error] |
 
 The mixed kernel has `coefficient = -1` because MOOSE moves the terms of variables it does not
 solve for, here `p`, to the right-hand side. `ex24p` solves with hypre's PCG preconditioned by
