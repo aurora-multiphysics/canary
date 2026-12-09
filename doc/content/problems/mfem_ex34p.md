@@ -32,7 +32,7 @@ Each step of `ex34p` maps onto objects in these inputs:
 
 | Object | MFEM input | MOOSE input |
 | :- | :- | :- |
-| Conductor Block | `SetAttribute()` on five elements of `fichera-mixed.mesh` | `fichera-mixed-conductor.mesh`, with those elements in block 2 |
+| Conductor Block | `SetAttribute()` on five elements | `fichera-mixed-conductor.mesh`, with those elements in block 2 |
 | Mesh | One serial and one parallel `UniformRefinement()` call | [MFEMFileMesh] with `serial_refine = 1` and `parallel_refine = 1` |
 | Conductor Submesh | `ParSubMesh::CreateFromDomain()` | [MFEMDomainSubMesh] with `block = 2` |
 | Potential Integrator | `DiffusionIntegrator` for $\phi$ | [MFEMDiffusionKernel] |
