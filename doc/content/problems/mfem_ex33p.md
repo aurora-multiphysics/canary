@@ -27,15 +27,15 @@ and the solution is the weighted sum $u = \sum_i c_i x_i$. The 12 problems are i
 its own problem composer, and an auxiliary kernel forms the weighted sum. Each step of `ex33p` maps
 onto one object in the input:
 
-| `ex33p.cpp` | MOOSE input |
-| :- | :- |
-| Three `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 3` |
-| `ComputePartialFractionApproximation()`, giving $c_i$ and $d_i$ | Values written at the top of the input |
-| `DiffusionIntegrator` and `MassIntegrator` with coefficient $d_i$ | [MFEMDiffusionKernel] and [MFEMMassKernel] |
-| `DomainLFIntegrator` | [MFEMDomainLFKernel] |
-| One bilinear form and solve for each term | One [MFEMWeakForm] and one [MFEMWeakFormProblemComposer] for each term |
-| `CGSolver` preconditioned by `HypreBoomerAMG`, for each term | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG], shared |
-| `u += c_i x_i` | [MFEMSumAux] with `scale_factors = c_i` |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | Three `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 3` |
+| Partial Fractions | `ComputePartialFractionApproximation()`, giving $c_i$ and $d_i$ | Values written at the top of the input |
+| Reaction-Diffusion Integrators | `DiffusionIntegrator` and `MassIntegrator` with coefficient $d_i$ | [MFEMDiffusionKernel] and [MFEMMassKernel] |
+| Domain LF Integrator | `DomainLFIntegrator` | [MFEMDomainLFKernel] |
+| Term Problems | One bilinear form and solve for each term | One [MFEMWeakForm] and one [MFEMWeakFormProblemComposer] for each term |
+| CG Solver | `CGSolver` preconditioned by `HypreBoomerAMG`, for each term | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG], shared |
+| Weighted Sum | `u += c_i x_i` | [MFEMSumAux] with `scale_factors = c_i` |
 
 The coefficients $c_i$ and $d_i$ are the 12 that `ex33p` uses when MFEM is built without LAPACK, as
 it is in MOOSE. With LAPACK, `ex33p` computes them when it runs, with the AAA algorithm. The single
