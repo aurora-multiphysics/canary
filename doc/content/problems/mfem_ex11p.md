@@ -13,16 +13,16 @@ each mode's frequency. Discretization with first-order Lagrange elements gives t
 eigenproblem $A \mathbf{x} = \lambda M \mathbf{x}$, where $A$ is the stiffness matrix and $M$ the
 mass matrix. Each step of `ex11p` maps onto one object in the input:
 
-| `ex11p.cpp` | MOOSE input |
-| :- | :- |
-| Two serial and one parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 2` and `parallel_refine = 1` |
-| `H1_FECollection` of order 1 | [MFEMScalarFESpace] with `fec_type = H1` and `fec_order = FIRST` |
-| `DiffusionIntegrator`, forming $A$ | [MFEMDiffusionKernel] |
-| `MassIntegrator`, forming $M$ | Formed by [MFEMEigenproblem] |
-| `MarkExternalBoundaries()` and `EliminateEssentialBCDiag()` | [MFEMScalarDirichletBC] with `coefficient = 0` |
-| `nev = 5` | [MFEMEigenproblem] with `num_modes = 5` |
-| `HypreLOBPCG` preconditioned by `HypreBoomerAMG` | [MFEMHypreLOBPCG] preconditioned by [MFEMHypreBoomerAMG] |
-| `GetEigenvalues()` | [MFEMEigenvaluesPostprocessor] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | Two serial and one parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 2` and `parallel_refine = 1` |
+| FE Collection/Space | `H1_FECollection` of order 1 | [MFEMScalarFESpace] with `fec_type = H1` and `fec_order = FIRST` |
+| Stiffness Matrix | `DiffusionIntegrator`, forming $A$ | [MFEMDiffusionKernel] |
+| Mass Matrix | `MassIntegrator`, forming $M$ | Formed by [MFEMEigenproblem] |
+| Dirichlet BCs | `MarkExternalBoundaries()` and `EliminateEssentialBCDiag()` | [MFEMScalarDirichletBC] with `coefficient = 0` |
+| Number of Modes | `nev = 5` | [MFEMEigenproblem] with `num_modes = 5` |
+| LOBPCG Solver | `HypreLOBPCG` preconditioned by `HypreBoomerAMG` | [MFEMHypreLOBPCG] preconditioned by [MFEMHypreBoomerAMG] |
+| Eigenvalues | `GetEigenvalues()` | [MFEMEigenvaluesPostprocessor] |
 
 The test compares the five eigenvalues against those computed by `ex11p`.
 
