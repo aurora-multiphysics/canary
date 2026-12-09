@@ -25,18 +25,18 @@ in MOOSE, so the input is split into two applications:
 
 Each step of `ex35p` maps onto objects in these inputs:
 
-| `ex35p.cpp` | MOOSE input |
-| :- | :- |
-| One serial and one parallel `UniformRefinement()` call | [MFEMFileMesh] with `serial_refine = 1` and `parallel_refine = 1` |
-| `ParSubMesh::CreateFromBoundary()` | [MFEMBoundarySubMesh] |
-| `H1_FECollection` of order 1 on the two-dimensional port | [MFEMGenericFESpace] with `fec_name = H1_2D_P1` |
-| `DiffusionIntegrator` and `MassIntegrator` for the port modes | [MFEMDiffusionKernel]; [MFEMEigenproblem] forms the mass |
-| `HypreLOBPCG` preconditioned by `HypreBoomerAMG` | [MFEMHypreLOBPCG] preconditioned by [MFEMHypreBoomerAMG] |
-| `ParSubMesh::Transfer()` of the mode to the full mesh | [MFEMSubMeshTransfer] from `port_mode_1` |
-| Passing the mode to the oscillator | [FullSolveMultiApp] and [MultiAppMFEMShapeEvaluationTransfer] |
-| `ParSesquilinearForm` with diffusion and mass terms | [MFEMComplexKernel] of [MFEMDiffusionKernel] and [MFEMMassKernel] |
-| All boundary attributes essential, with the mode on the port | [MFEMComplexScalarDirichletBC] |
-| SuperLU, with `-slu` | [MFEMSuperLU] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | One serial and one parallel `UniformRefinement()` call | [MFEMFileMesh] with `serial_refine = 1` and `parallel_refine = 1` |
+| Port Submesh | `ParSubMesh::CreateFromBoundary()` | [MFEMBoundarySubMesh] |
+| Port FE Collection/Space | `H1_FECollection` of order 1 on the two-dimensional port | [MFEMGenericFESpace] with `fec_name = H1_2D_P1` |
+| Port Mode Integrators | `DiffusionIntegrator` and `MassIntegrator` for the port modes | [MFEMDiffusionKernel]; [MFEMEigenproblem] forms the mass |
+| LOBPCG Solver | `HypreLOBPCG` preconditioned by `HypreBoomerAMG` | [MFEMHypreLOBPCG] preconditioned by [MFEMHypreBoomerAMG] |
+| Submesh Transfer | `ParSubMesh::Transfer()` of the mode to the full mesh | [MFEMSubMeshTransfer] from `port_mode_1` |
+| MultiApps | Passing the mode to the oscillator | [FullSolveMultiApp] and [MultiAppMFEMShapeEvaluationTransfer] |
+| Oscillator Integrators | `ParSesquilinearForm` with diffusion and mass terms | [MFEMComplexKernel] of [MFEMDiffusionKernel] and [MFEMMassKernel] |
+| Dirichlet BCs | All boundary attributes essential, with the mode on the port | [MFEMComplexScalarDirichletBC] |
+| Direct Solver | SuperLU, with `-slu` | [MFEMSuperLU] |
 
 A complex problem in MOOSE holds only complex variables, so the oscillator receives the real port
 mode as the real part of a complex field, with a transfer that evaluates the mode at the nodes of the
