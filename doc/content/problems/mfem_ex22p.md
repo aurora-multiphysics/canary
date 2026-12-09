@@ -13,14 +13,14 @@ solution $u = e^{-i \kappa y}$ with $\kappa = \sqrt{\mu \omega (\epsilon \omega 
 wave travelling in $y$ that decays as it goes. Each step of `ex22p` maps onto one object in the
 input:
 
-| `ex22p.cpp` | MOOSE input |
-| :- | :- |
-| One serial and one parallel `UniformRefinement()` call | [MFEMFileMesh] with `serial_refine = 1` and `parallel_refine = 1` |
-| `ParComplexGridFunction` on an order 1 `H1_FECollection` | [MFEMComplexVariable] on an [MFEMScalarFESpace] |
-| `ParSesquilinearForm` with `DiffusionIntegrator` (real part only) | [MFEMComplexKernel] with [MFEMDiffusionKernel] components |
-| `MassIntegrator`, $-\omega^2 \epsilon$ (real) and $\omega \sigma$ (imaginary) | [MFEMComplexKernel] of [MFEMMassKernel] |
-| `ProjectBdrCoefficient()` with the exact solution | [MFEMComplexScalarDirichletBC] |
-| `ComputeL2Error()` on the real and imaginary parts | [MFEMComplexL2Error] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | One serial and one parallel `UniformRefinement()` call | [MFEMFileMesh] with `serial_refine = 1` and `parallel_refine = 1` |
+| Complex Variable | `ParComplexGridFunction` on an order 1 `H1_FECollection` | [MFEMComplexVariable] on an [MFEMScalarFESpace] |
+| Diffusion Integrator | `ParSesquilinearForm` with `DiffusionIntegrator` (real part only) | [MFEMComplexKernel] with [MFEMDiffusionKernel] components |
+| Mass Integrator | `MassIntegrator`, $-\omega^2 \epsilon$ (real) and $\omega \sigma$ (imaginary) | [MFEMComplexKernel] of [MFEMMassKernel] |
+| Dirichlet BCs | `ProjectBdrCoefficient()` with the exact solution | [MFEMComplexScalarDirichletBC] |
+| L2 Error | `ComputeL2Error()` on the real and imaginary parts | [MFEMComplexL2Error] |
 
 `ex22p` solves with FGMRES, preconditioned block by block with BoomerAMG built from a separate real
 operator. MOOSE cannot form that preconditioner, so the input solves the system directly with
