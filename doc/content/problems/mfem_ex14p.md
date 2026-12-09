@@ -15,15 +15,15 @@ symmetric interior penalty method, with symmetry parameter $\sigma = -1$ and pen
 $\kappa = (p + 1)^2 = 4$ for elements of order $p = 1$. Each step of `ex14p` maps onto one object
 in the input:
 
-| `ex14p.cpp` | MOOSE input |
-| :- | :- |
-| Four serial and two parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 4` and `parallel_refine = 2` |
-| `DG_FECollection` of order 1, Gauss-Legendre basis | [MFEMScalarFESpace] with `fec_type = L2` and `basis = GaussLegendre` |
-| `DiffusionIntegrator` | [MFEMDiffusionKernel] |
-| `DGDiffusionIntegrator` on interior faces | [MFEMDGDiffusionKernel] |
-| `DGDiffusionIntegrator` and `DGDirichletLFIntegrator` on boundary faces | [MFEMDGDiffusionBC] |
-| `DomainLFIntegrator` | [MFEMDomainLFKernel] |
-| `CGSolver` preconditioned by `HypreBoomerAMG` | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | Four serial and two parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 4` and `parallel_refine = 2` |
+| FE Collection/Space | `DG_FECollection` of order 1, Gauss-Legendre basis | [MFEMScalarFESpace] with `fec_type = L2` and `basis = GaussLegendre` |
+| Diffusion Integrator | `DiffusionIntegrator` | [MFEMDiffusionKernel] |
+| Interior Face Integrator | `DGDiffusionIntegrator` on interior faces | [MFEMDGDiffusionKernel] |
+| Dirichlet BCs | `DGDiffusionIntegrator` and `DGDirichletLFIntegrator` on boundary faces | [MFEMDGDiffusionBC] |
+| Domain LF Integrator | `DomainLFIntegrator` | [MFEMDomainLFKernel] |
+| CG Solver | `CGSolver` preconditioned by `HypreBoomerAMG` | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG] |
 
 [MFEMDGDiffusionKernel] and [MFEMDGDiffusionBC] default to the same $\sigma$ and $\kappa$ as
 `ex14p`. The test compares the $L^2$ norm of the solution, from [MFEML2Error] with `function = 0`,
