@@ -15,16 +15,16 @@ refined uniformly in serial as many times as keeps it at or under 1,000 elements
 the 48 elements of `beam-tet.mesh`, and then twice more in parallel, giving 32,016 unknowns with
 first-order Nédélec elements. Each step of `ex3p` maps onto one object in the input:
 
-| `ex3p.cpp` | MOOSE input |
-| :- | :- |
-| One serial and two parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 1` and `parallel_refine = 2` |
-| `ND_FECollection` of order 1 | [MFEMVectorFESpace] with `fec_type = ND` |
-| `E_exact()` and `f_exact()` | [ParsedVectorFunction] objects `E_exact` and `f_exact` |
-| All boundary attributes essential, with `x` projected from `E_exact()` | [MFEMVectorTangentialDirichletBC] with `E_exact` |
-| `CurlCurlIntegrator` | [MFEMCurlCurlKernel] |
-| `VectorFEMassIntegrator` | [MFEMVectorFEMassKernel] |
-| `VectorFEDomainLFIntegrator` with `f_exact()` | [MFEMVectorFEDomainLFKernel] with `f_exact` |
-| `HyprePCG` preconditioned by `HypreAMS` | [MFEMHyprePCG] preconditioned by [MFEMHypreAMS] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | One serial and two parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 1` and `parallel_refine = 2` |
+| FE Collection/Space | `ND_FECollection` of order 1 | [MFEMVectorFESpace] with `fec_type = ND` |
+| Functions | `E_exact()` and `f_exact()` | [ParsedVectorFunction] objects `E_exact` and `f_exact` |
+| Dirichlet BCs | All boundary attributes essential, with `x` projected from `E_exact()` | [MFEMVectorTangentialDirichletBC] with `E_exact` |
+| Curl Curl Integrator | `CurlCurlIntegrator` | [MFEMCurlCurlKernel] |
+| Mass Integrator | `VectorFEMassIntegrator` | [MFEMVectorFEMassKernel] |
+| Domain LF Integrator | `VectorFEDomainLFIntegrator` with `f_exact()` | [MFEMVectorFEDomainLFKernel] with `f_exact` |
+| PCG Solver | `HyprePCG` preconditioned by `HypreAMS` | [MFEMHyprePCG] preconditioned by [MFEMHypreAMS] |
 
 The parsed functions take $\kappa$ as `3.141592653589793`, which is the double nearest to $\pi$, the
 value of `M_PI` used by `ex3p`. In `ex3p`, `HyprePCG` starts from the vector it is given, which
