@@ -35,16 +35,16 @@ itself, so the input reads `periodic-rectangle-two-holes.mesh`, written by `ex27
 steps. The periodicity is stored in the mesh, so no periodic boundary condition is needed. Each step
 of `ex27p` maps onto one object in the input:
 
-| `ex27p.cpp` | MOOSE input |
-| :- | :- |
-| `GenerateSerialMesh()` | [MFEMFileMesh] reading the mesh written by `GenerateSerialMesh()` |
-| One parallel `UniformRefinement()` | `parallel_refine = 1` in [MFEMFileMesh] |
-| `H1_FECollection` of order 1 | [MFEMScalarFESpace] with `fec_type = H1` and `fec_order = FIRST` |
-| `DiffusionIntegrator` | [MFEMDiffusionKernel] |
-| `BoundaryLFIntegrator` on attribute 1 | [MFEMBoundaryIntegratedBC] with `boundary = 1` |
-| `MassIntegrator` and `BoundaryLFIntegrator` on attribute 2 | [MFEMConvectiveHeatFluxBC] with `boundary = 2` |
-| `GetEssentialTrueDofs()` and `ProjectBdrCoefficient()` on attribute 3 | [MFEMScalarDirichletBC] with `boundary = 3` |
-| `HyprePCG` preconditioned by `HypreBoomerAMG` | [MFEMHyprePCG] preconditioned by [MFEMHypreBoomerAMG] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | `GenerateSerialMesh()` | [MFEMFileMesh] reading the mesh written by `GenerateSerialMesh()` |
+| Mesh Refinement | One parallel `UniformRefinement()` | `parallel_refine = 1` in [MFEMFileMesh] |
+| FE Collection/Space | `H1_FECollection` of order 1 | [MFEMScalarFESpace] with `fec_type = H1` and `fec_order = FIRST` |
+| Diffusion Integrator | `DiffusionIntegrator` | [MFEMDiffusionKernel] |
+| Neumann BC | `BoundaryLFIntegrator` on attribute 1 | [MFEMBoundaryIntegratedBC] with `boundary = 1` |
+| Robin BC | `MassIntegrator` and `BoundaryLFIntegrator` on attribute 2 | [MFEMConvectiveHeatFluxBC] with `boundary = 2` |
+| Dirichlet BC | `GetEssentialTrueDofs()` and `ProjectBdrCoefficient()` on attribute 3 | [MFEMScalarDirichletBC] with `boundary = 3` |
+| PCG Solver | `HyprePCG` preconditioned by `HypreBoomerAMG` | [MFEMHyprePCG] preconditioned by [MFEMHypreBoomerAMG] |
 
 The test covers the default continuous discretization of `ex27p`. Its discontinuous Galerkin option
 (`-dg`) needs the Neumann and Robin conditions on boundary faces, which these MOOSE objects do not
