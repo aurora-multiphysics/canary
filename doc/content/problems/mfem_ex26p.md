@@ -15,15 +15,15 @@ problem can be partially assembled instead of stored as a matrix. The first-orde
 approximately by a few iterations of CG preconditioned by BoomerAMG. Each step of `ex26p` maps onto
 one object in the input:
 
-| `ex26p.cpp` | MOOSE input |
-| :- | :- |
-| Two serial and two parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 2` and `parallel_refine = 2` |
-| `ParFiniteElementSpaceHierarchy` with orders 1, 2 and 4 | [MFEMFESpaceHierarchy] with `refinements = '2 4'` |
-| `DiffusionIntegrator` and `DomainLFIntegrator` | [MFEMDiffusionKernel] and [MFEMDomainLFKernel] |
-| `GeometricMultigrid` with a V-cycle | [MFEMGeometricMultigridSolver] |
-| `OperatorChebyshevSmoother` of order 2 | [MFEMOperatorChebyshevSmoother] |
-| `CGSolver` with `HypreBoomerAMG` on the coarsest level | [MFEMCGSolver] with [MFEMHypreBoomerAMG] |
-| `AssemblyLevel::PARTIAL` on the finest level | `assembly_level = partial` in the `[Executioner]` |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | Two serial and two parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 2` and `parallel_refine = 2` |
+| FE Space Hierarchy | `ParFiniteElementSpaceHierarchy` with orders 1, 2 and 4 | [MFEMFESpaceHierarchy] with `refinements = '2 4'` |
+| Integrators | `DiffusionIntegrator` and `DomainLFIntegrator` | [MFEMDiffusionKernel] and [MFEMDomainLFKernel] |
+| Multigrid Preconditioner | `GeometricMultigrid` with a V-cycle | [MFEMGeometricMultigridSolver] |
+| Smoother | `OperatorChebyshevSmoother` of order 2 | [MFEMOperatorChebyshevSmoother] |
+| Coarse Solver | `CGSolver` with `HypreBoomerAMG` on the coarsest level | [MFEMCGSolver] with [MFEMHypreBoomerAMG] |
+| Assembly Level | `AssemblyLevel::PARTIAL` on the finest level | `assembly_level = partial` in the `[Executioner]` |
 
 `ex26p` partially assembles the second-order level as well, but
 [MFEMGeometricMultigridSolver] currently crashes when a level other than the finest is partially
