@@ -30,21 +30,21 @@ into three applications that pass their results on with MultiApp transfers:
 
 Each step of `ex34p` maps onto objects in these inputs:
 
-| `ex34p.cpp` | MOOSE input |
-| :- | :- |
-| `SetAttribute()` on five elements of `fichera-mixed.mesh` | `fichera-mixed-conductor.mesh`, with those elements in block 2 |
-| One serial and one parallel `UniformRefinement()` call | [MFEMFileMesh] with `serial_refine = 1` and `parallel_refine = 1` |
-| `ParSubMesh::CreateFromDomain()` | [MFEMDomainSubMesh] with `block = 2` |
-| `DiffusionIntegrator` for $\phi$ | [MFEMDiffusionKernel] |
-| Mass and gradient integrators for $\mathbf{J}$ | [MFEMVectorFEMassKernel] and [MFEMMixedVectorGradientKernel] |
-| $\mathbf{J} \cdot \mathbf{n} = 0$ on the conductor walls | [MFEMVectorNormalDirichletBC] |
-| `ParSubMesh::Transfer()` of $\mathbf{J}$ to the full mesh | [MFEMSubMeshTransfer] |
-| Passing $\phi$ and $\mathbf{J}$ between the steps | [FullSolveMultiApp] and [MultiAppMFEMCopyTransfer] |
-| `CurlCurlIntegrator` and `VectorFEMassIntegrator` with $\delta$ | [MFEMCurlCurlKernel] and [MFEMVectorFEMassKernel] |
-| `VectorFEDomainLFIntegrator` with $\mathbf{J}$ | [MFEMVectorFEDomainLFKernel] with `vector_coefficient = J` |
-| $\mathbf{A} \times \mathbf{n} = 0$ except on the symmetry planes | [MFEMVectorTangentialDirichletBC] |
-| `HyprePCG` preconditioned by `HypreAMS` | [MFEMHyprePCG] preconditioned by [MFEMHypreAMS] |
-| `CurlInterpolator` for $\mathbf{B} = \nabla \times \mathbf{A}$ | [MFEMCurlAux] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Conductor Block | `SetAttribute()` on five elements of `fichera-mixed.mesh` | `fichera-mixed-conductor.mesh`, with those elements in block 2 |
+| Mesh | One serial and one parallel `UniformRefinement()` call | [MFEMFileMesh] with `serial_refine = 1` and `parallel_refine = 1` |
+| Conductor Submesh | `ParSubMesh::CreateFromDomain()` | [MFEMDomainSubMesh] with `block = 2` |
+| Potential Integrator | `DiffusionIntegrator` for $\phi$ | [MFEMDiffusionKernel] |
+| Current Density Integrators | Mass and gradient integrators for $\mathbf{J}$ | [MFEMVectorFEMassKernel] and [MFEMMixedVectorGradientKernel] |
+| Current Density BCs | $\mathbf{J} \cdot \mathbf{n} = 0$ on the conductor walls | [MFEMVectorNormalDirichletBC] |
+| Submesh Transfer | `ParSubMesh::Transfer()` of $\mathbf{J}$ to the full mesh | [MFEMSubMeshTransfer] |
+| MultiApps | Passing $\phi$ and $\mathbf{J}$ between the steps | [FullSolveMultiApp] and [MultiAppMFEMCopyTransfer] |
+| Vector Potential Integrators | `CurlCurlIntegrator` and `VectorFEMassIntegrator` with $\delta$ | [MFEMCurlCurlKernel] and [MFEMVectorFEMassKernel] |
+| Domain LF Integrator | `VectorFEDomainLFIntegrator` with $\mathbf{J}$ | [MFEMVectorFEDomainLFKernel] with `vector_coefficient = J` |
+| Vector Potential BCs | $\mathbf{A} \times \mathbf{n} = 0$ except on the symmetry planes | [MFEMVectorTangentialDirichletBC] |
+| PCG Solver | `HyprePCG` preconditioned by `HypreAMS` | [MFEMHyprePCG] preconditioned by [MFEMHypreAMS] |
+| Magnetic Field | `CurlInterpolator` for $\mathbf{B} = \nabla \times \mathbf{A}$ | [MFEMCurlAux] |
 
 `ex34p` marks the conductor by changing the attribute of five elements after reading the mesh.
 MOOSE selects submeshes by block, and cannot change the block of an element by its number, so the
