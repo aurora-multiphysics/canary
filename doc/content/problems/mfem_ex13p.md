@@ -15,17 +15,17 @@ where $A$ is the curl-curl matrix and $M$ the mass matrix. Every gradient field 
 of $A$, so the AME eigensolver projects these zero modes out to find the nonzero ones. Each step of
 `ex13p` maps onto one object in the input:
 
-| `ex13p.cpp` | MOOSE input |
-| :- | :- |
-| Two serial and one parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 2` and `parallel_refine = 1` |
-| `ND_FECollection` of order 1 | [MFEMVectorFESpace] with `fec_type = ND` and `fec_order = FIRST` |
-| `CurlCurlIntegrator`, forming $A$ | [MFEMCurlCurlKernel] |
-| `VectorFEMassIntegrator`, forming $M$ | Formed by [MFEMEigenproblem] |
-| All boundary attributes essential | [MFEMVectorTangentialDirichletBC] with `vector_coefficient = '0 0 0'` |
-| `nev = 5` | [MFEMEigenproblem] with `num_modes = 5` |
-| `HypreAME` preconditioned by `HypreAMS` | [MFEMHypreAME] preconditioned by [MFEMHypreAMS] |
-| `SetSingularProblem()` on `HypreAMS` | [MFEMHypreAMS] with `singular = true` |
-| `GetEigenvalues()` | [MFEMEigenvaluesPostprocessor] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | Two serial and one parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 2` and `parallel_refine = 1` |
+| FE Collection/Space | `ND_FECollection` of order 1 | [MFEMVectorFESpace] with `fec_type = ND` and `fec_order = FIRST` |
+| Curl Curl Matrix | `CurlCurlIntegrator`, forming $A$ | [MFEMCurlCurlKernel] |
+| Mass Matrix | `VectorFEMassIntegrator`, forming $M$ | Formed by [MFEMEigenproblem] |
+| Dirichlet BCs | All boundary attributes essential | [MFEMVectorTangentialDirichletBC] with `vector_coefficient = '0 0 0'` |
+| Number of Modes | `nev = 5` | [MFEMEigenproblem] with `num_modes = 5` |
+| AME Solver | `HypreAME` preconditioned by `HypreAMS` | [MFEMHypreAME] preconditioned by [MFEMHypreAMS] |
+| Singular Preconditioner | `SetSingularProblem()` on `HypreAMS` | [MFEMHypreAMS] with `singular = true` |
+| Eigenvalues | `GetEigenvalues()` | [MFEMEigenvaluesPostprocessor] |
 
 The test compares the five eigenvalues against those computed by `ex13p`.
 
