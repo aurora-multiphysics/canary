@@ -10,14 +10,14 @@ MFEM example. It solves the Poisson problem
 with $u = 0$ on the boundary of MFEM's two-dimensional `star.mesh`, refined once in parallel, using
 first-order $H^1$ elements. Each step of `ex0p` maps onto one object in the input:
 
-Object | MFEM input | MOOSE input |
-:- | :- | :- |
-Mesh | `ParMesh` with one `UniformRefinement()` | [MFEMFileMesh] with `parallel_refine = 1` |
-FE Collection/Space | `H1_FECollection` of order 1 | [MFEMScalarFESpace] with `fec_type = H1` |
-Dirichlet BCs | `GetBoundaryTrueDofs()` with `x = 0` | [MFEMScalarDirichletBC], on all boundaries by default |
-Diffusion Integrator | `DiffusionIntegrator` | [MFEMDiffusionKernel] |
-Domain LF Integrator | `DomainLFIntegrator` with coefficient 1 | [MFEMDomainLFKernel] |
-CG Solver | `CGSolver` preconditioned by `HypreBoomerAMG` | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | `ParMesh` with one `UniformRefinement()` | [MFEMFileMesh] with `parallel_refine = 1` |
+| FE Collection/Space | `H1_FECollection` of order 1 | [MFEMScalarFESpace] with `fec_type = H1` |
+| Dirichlet BCs | `GetBoundaryTrueDofs()` with `x = 0` | [MFEMScalarDirichletBC], on all boundaries by default |
+| Diffusion Integrator | `DiffusionIntegrator` | [MFEMDiffusionKernel] |
+| Domain LF Integrator | `DomainLFIntegrator` with coefficient 1 | [MFEMDomainLFKernel] |
+| CG Solver | `CGSolver` preconditioned by `HypreBoomerAMG` | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG] |
 
 The regression test uses [MFEML2Error] to evaluate the solution's $L^2$ norm and compares it with the
 reference value from the reference ex0p output.
