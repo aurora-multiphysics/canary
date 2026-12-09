@@ -12,14 +12,14 @@ elements. The mesh is refined uniformly in serial as many times as keeps it at o
 elements, which is four times for the 20 elements of `star.mesh`, and then twice more in parallel,
 giving 82,561 unknowns. Each step of `ex1p` maps onto one object in the input:
 
-| `ex1p.cpp` | MOOSE input |
-| :- | :- |
-| Four serial and two parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 4` and `parallel_refine = 2` |
-| `H1_FECollection` of order 1 | [MFEMScalarFESpace] with `fec_type = H1` |
-| `MarkExternalBoundaries()` with `x = 0` | [MFEMScalarDirichletBC], on all boundaries by default |
-| `DiffusionIntegrator` | [MFEMDiffusionKernel] |
-| `DomainLFIntegrator` with coefficient 1 | [MFEMDomainLFKernel] |
-| `CGSolver` preconditioned by `HypreBoomerAMG` | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | Four serial and two parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 4` and `parallel_refine = 2` |
+| FE Collection/Space | `H1_FECollection` of order 1 | [MFEMScalarFESpace] with `fec_type = H1` |
+| Dirichlet BCs | `MarkExternalBoundaries()` with `x = 0` | [MFEMScalarDirichletBC], on all boundaries by default |
+| Diffusion Integrator | `DiffusionIntegrator` | [MFEMDiffusionKernel] |
+| Domain LF Integrator | `DomainLFIntegrator` with coefficient 1 | [MFEMDomainLFKernel] |
+| CG Solver | `CGSolver` preconditioned by `HypreBoomerAMG` | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG] |
 
 `ex1p` computes its number of serial refinements from the mesh and constrains only external
 boundaries, whereas `serial_refine` is a fixed count and [MFEMScalarDirichletBC] applies to every
