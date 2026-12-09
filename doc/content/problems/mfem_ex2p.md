@@ -16,15 +16,15 @@ mesh is refined uniformly in serial as many times as keeps it at or under 1,000 
 twice for the 16 elements of `beam-tri.mesh`, and then once more in parallel, giving 1,170 unknowns
 with first-order vector $H^1$ elements. Each step of `ex2p` maps onto one object in the input:
 
-| `ex2p.cpp` | MOOSE input |
-| :- | :- |
-| Two serial and one parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 2` and `parallel_refine = 1` |
-| Vector `H1_FECollection` of order 1, ordered `byVDIM` | [MFEMVectorFESpace] with `fec_type = H1` and `ordering = VDIM` |
-| Essential boundary attribute 1 with `x = 0` | [MFEMVectorDirichletBC] on boundary `1` |
-| `VectorBoundaryLFIntegrator` with the pull-down force | [MFEMVectorBoundaryIntegratedBC] on boundary `2` |
-| `PWConstCoefficient` values of $\lambda$ and $\mu$ | [MFEMGenericFunctorMaterial] on blocks `1` and `2` |
-| `ElasticityIntegrator` | [MFEMLinearElasticityKernel] |
-| `HyprePCG` preconditioned by `HypreBoomerAMG` | [MFEMHyprePCG] preconditioned by [MFEMHypreBoomerAMG] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | Two serial and one parallel `UniformRefinement()` calls | [MFEMFileMesh] with `serial_refine = 2` and `parallel_refine = 1` |
+| FE Collection/Space | Vector `H1_FECollection` of order 1, ordered `byVDIM` | [MFEMVectorFESpace] with `fec_type = H1` and `ordering = VDIM` |
+| Dirichlet BCs | Essential boundary attribute 1 with `x = 0` | [MFEMVectorDirichletBC] on boundary `1` |
+| Traction BC | `VectorBoundaryLFIntegrator` with the pull-down force | [MFEMVectorBoundaryIntegratedBC] on boundary `2` |
+| Material Coefficients | `PWConstCoefficient` values of $\lambda$ and $\mu$ | [MFEMGenericFunctorMaterial] on blocks `1` and `2` |
+| Elasticity Integrator | `ElasticityIntegrator` | [MFEMLinearElasticityKernel] |
+| PCG Solver | `HyprePCG` preconditioned by `HypreBoomerAMG` | [MFEMHyprePCG] preconditioned by [MFEMHypreBoomerAMG] |
 
 The input passes the vector space to [MFEMHypreBoomerAMG] through `fespace`, which configures it with
 `SetElasticityOptions()`, as `ex2p` does when run with `-elast`; by default `ex2p` uses
