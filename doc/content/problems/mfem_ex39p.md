@@ -22,14 +22,14 @@ given by their attribute numbers.
 
 Each step of `ex39p` maps onto objects in the input:
 
-| `ex39p.cpp` | MOOSE input |
-| :- | :- |
-| Four serial and two parallel `UniformRefinement()` calls | [MFEMFileMesh], `serial_refine = 4`, `parallel_refine = 2` |
-| `H1_FECollection` of order 1 | [MFEMScalarFESpace] with `fec_type = H1` and `fec_order = FIRST` |
-| `DiffusionIntegrator` everywhere, on `Base` and on `Rose Even` | Three [MFEMDiffusionKernel], the last two with `block` |
-| `DomainLFIntegrator` on `Rose Even` | [MFEMDomainLFKernel] with `block` |
-| Essential boundary on the set `Boundary` | [MFEMScalarDirichletBC] on the eight boundary names |
-| `CGSolver` preconditioned by `HypreBoomerAMG` | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG] |
+| Object | MFEM input | MOOSE input |
+| :- | :- | :- |
+| Mesh | Four serial and two parallel `UniformRefinement()` calls | [MFEMFileMesh], `serial_refine = 4`, `parallel_refine = 2` |
+| FE Collection/Space | `H1_FECollection` of order 1 | [MFEMScalarFESpace] with `fec_type = H1` and `fec_order = FIRST` |
+| Diffusion Integrators | `DiffusionIntegrator` everywhere, on `Base` and on `Rose Even` | Three [MFEMDiffusionKernel], the last two with `block` |
+| Domain LF Integrator | `DomainLFIntegrator` on `Rose Even` | [MFEMDomainLFKernel] with `block` |
+| Dirichlet BCs | Essential boundary on the set `Boundary` | [MFEMScalarDirichletBC] on the eight boundary names |
+| CG Solver | `CGSolver` preconditioned by `HypreBoomerAMG` | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG] |
 
 The diffusion integrators are added in the same order as in `ex39p`, so the assembled matrix and the
 CG history are identical. The test compares the $L^2$ norm of the solution, from [MFEML2Error] with
