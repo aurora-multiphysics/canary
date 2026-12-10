@@ -32,10 +32,10 @@ $\pi$, the value of `M_PI` used by `ex4p`. Both `CGSolver` and [MFEMCGSolver] st
 boundary values of the exact solution by default, so no setting is needed to match the initial
 guess.
 
-The test compares the $L^2$ error $\|\mathbf{F}_h - \mathbf{F}\|_{L^2}$, from [MFEMVectorL2Error]
-with `function = F_exact`, against the value $0.032335414550771$ that `ex4p` prints at the end of
-the example, here printed at full precision. Run with `OMP_NUM_THREADS=1`, `ex4p` also takes the
-same CG iterations as this input, with identical residuals.
+The regression test uses [MFEMVectorL2Error] with `function = F_exact` to evaluate the $L^2$ error
+$\|\mathbf{F}_h - \mathbf{F}\|_{L^2}$ and compares it with the reference value from the `ex4p`
+output. When run with `OMP_NUM_THREADS=1`, `ex4p` also takes the same number of CG iterations as
+this input, with the same residual at each iteration.
 
 !listing canary/test/tests/mfem/ex4p/ex4p.i
 
