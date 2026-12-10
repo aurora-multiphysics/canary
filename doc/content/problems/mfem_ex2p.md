@@ -31,12 +31,10 @@ The input passes the vector space to [MFEMHypreBoomerAMG] through `fespace`, whi
 `SetSystemsOptions()` instead. The preconditioner only changes the path to the solution: the two runs
 of `ex2p` give displacement $L^2$ norms that agree to about $10^{-11}$, relative.
 
-The test compares the $L^2$ norm of the displacement, from [MFEMVectorL2Error] with
-`function = '0 0'`, against the value $\|\mathbf{u}\|_{L^2} = 1.1067699081498$ printed by the
-default `ex2p`. The norm is computed with a zero `VectorConstantCoefficient` straight after
-`RecoverFEMSolution()`, because `ex2p` goes on to displace the mesh and invert the solution for
-output. Run with `-elast` and `OMP_NUM_THREADS=1`, `ex2p` also takes the same PCG iterations as this
-input, with identical residuals, and gives the same norm to every printed digit.
+The regression test uses [MFEMVectorL2Error] to evaluate the displacement's $L^2$ norm and compares it
+with the reference value from the `ex2p` output. When run with `-elast` and `OMP_NUM_THREADS=1`,
+`ex2p` also takes the same number of PCG iterations as this input, with the same residual at each
+iteration.
 
 !listing canary/test/tests/mfem/ex2p/ex2p.i
 
