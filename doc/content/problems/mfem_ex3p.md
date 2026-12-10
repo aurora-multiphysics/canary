@@ -32,12 +32,11 @@ holds the exact solution's values on the boundary and zero elsewhere, whereas [M
 from zero unless `use_initial_guess = true`. The input sets it so that both start from the same
 guess.
 
-The test compares the $L^2$ error $\|\mathbf{E}_h - \mathbf{E}\|_{L^2}$, from [MFEMVectorL2Error]
-with `function = E_exact`, against the value $0.39163092340866$ that `ex3p` prints at the end of the
-example, here printed at full precision. This is the discretization error of first-order Nédélec
-elements on this mesh, so it is not zero: with second-order elements (`-o 2`), `ex3p` gives
-$0.0158$. Run with `OMP_NUM_THREADS=1`, `ex3p` also takes the same PCG iterations as this input,
-with identical residuals.
+The regression test uses [MFEMVectorL2Error] with `function = E_exact` to evaluate the $L^2$ error
+$\|\mathbf{E}_h - \mathbf{E}\|_{L^2}$ and compares it with the reference value from the `ex3p`
+output. This is the discretization error of first-order Nédélec elements, so it is not zero. When
+run with `OMP_NUM_THREADS=1`, `ex3p` also takes the same number of PCG iterations as this input,
+with the same residual at each iteration.
 
 !listing canary/test/tests/mfem/ex3p/ex3p.i
 
