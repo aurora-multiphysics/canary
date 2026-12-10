@@ -21,15 +21,15 @@ giving 82,561 unknowns. Each step of `ex1p` maps onto one object in the input:
 | Domain LF Integrator | `DomainLFIntegrator` with coefficient 1 | [MFEMDomainLFKernel] |
 | CG Solver | `CGSolver` preconditioned by `HypreBoomerAMG` | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG] |
 
-`ex1p` computes its number of serial refinements from the mesh and constrains only external
-boundaries, whereas `serial_refine` is a fixed count and [MFEMScalarDirichletBC] applies to every
-boundary attribute. The two agree on `star.mesh`, whose boundary is entirely external, but the input
-would need adjusting for other meshes.
+The MFEM example calculates how many times to refine the mesh in serial and sets $u = 0$ on
+external boundaries. The MOOSE input sets `serial_refine = 4` in `[Mesh]` and applies $u = 0$ to
+all mesh boundaries by default. This default behaviour works for `star.mesh` because all its
+boundaries are external. For a different mesh, check `serial_refine` and use `boundary` in `[BCs]`
+if you need to limit where the condition applies.
 
-The test compares the $L^2$ norm of the solution, from [MFEML2Error] with `function = 0`, against
-the value $\|u\|_{L^2} = 0.37972504807552$ printed by `ex1p` after adding `x.ComputeL2Error(zero)`
-with a zero `ConstantCoefficient` at the end of the example. Run with `OMP_NUM_THREADS=1`, `ex1p`
-also takes the same CG iterations as this input, with identical residuals.
+The regression test uses [MFEML2Error] to evaluate the solution's $L^2$ norm and compares it with the
+reference value from the ex0p output. When run with `OMP_NUM_THREADS=1`, `ex1p` also takes the
+same number of conjugate gradient solver steps and report the same residual at each step.
 
 !listing canary/test/tests/mfem/ex1p/ex1p.i
 
