@@ -28,8 +28,8 @@ boundaries are external. For a different mesh, check `serial_refine` and use `bo
 if you need to limit where the condition applies.
 
 The regression test uses [MFEML2Error] to evaluate the solution's $L^2$ norm and compares it with the
-reference value from the ex0p output. When run with `OMP_NUM_THREADS=1`, `ex1p` also takes the
-same number of conjugate gradient solver steps and report the same residual at each step.
+reference value from the `ex1p` output. When run with `OMP_NUM_THREADS=1`, `ex1p` also takes the
+same number of CG iterations as this input, with the same residual at each iteration.
 
 !listing canary/test/tests/mfem/ex1p/ex1p.i
 
