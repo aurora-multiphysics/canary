@@ -20,7 +20,7 @@ first-order $H^1$ elements. Each step of `ex0p` maps onto one object in the inpu
 | CG Solver | `CGSolver` preconditioned by `HypreBoomerAMG` | [MFEMCGSolver] preconditioned by [MFEMHypreBoomerAMG] |
 
 The regression test uses [MFEML2Error] to evaluate the solution's $L^2$ norm and compares it with the
-reference value from the ex0p output.
+reference value from the `ex0p` output.
 
 !listing canary/test/tests/mfem/ex0p/ex0p.i
 
