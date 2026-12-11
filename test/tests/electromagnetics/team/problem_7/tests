@@ -1,9 +1,9 @@
 [Tests]
   design = 'syntax/Problem/index.md'
   issues = '#108' # TODO: point at the issue/PR tracking the TEAM benchmark work
-  # Both cases factorise a complex system of about 220,000 unknowns directly, which
-  # takes 6 to 7 GB of memory in total whatever the number of processes, and one to
-  # three minutes.
+  # Both cases factorise a system of about 110,000 complex unknowns directly, which
+  # takes 4 GB of memory and 20 seconds on one process, or 5.5 GB in total and 10
+  # seconds on four.
   [TEAM_Problem_7_50Hz]
     type = 'CSVDiff'
     input = 'team7.i'

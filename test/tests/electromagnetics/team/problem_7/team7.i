@@ -259,7 +259,6 @@ non_conducting_blocks = 'Air Coil'
     type = MFEMComplexTreeCotreeGaugeEssentialConstraint
     variable = a_field
     block = ${non_conducting_blocks}
-    boundary = 'far_field'
   []
 []
 
@@ -279,8 +278,11 @@ non_conducting_blocks = 'Air Coil'
 []
 
 [Solvers]
+  # The complex system is factorised as it stands, rather than as the real system of
+  # twice the size that is equivalent to it, which takes more time and memory.
   [mumps]
     type = MFEMMUMPS
+    complex_arithmetic = true
   []
 []
 
@@ -296,7 +298,7 @@ non_conducting_blocks = 'Air Coil'
   # in steps of 18 mm. The z component of b_field is the third column.
   [bz_a1_b1]
     type = MFEMComplexVariablePointValueSampler
-    variable = b_field
+    variables = b_field
     points = '0.000 0.072 0.034  0.018 0.072 0.034  0.036 0.072 0.034  0.054 0.072 0.034
               0.072 0.072 0.034  0.090 0.072 0.034  0.108 0.072 0.034  0.126 0.072 0.034
               0.144 0.072 0.034  0.162 0.072 0.034  0.180 0.072 0.034  0.198 0.072 0.034
@@ -305,7 +307,7 @@ non_conducting_blocks = 'Air Coil'
   []
   [bz_a2_b2]
     type = MFEMComplexVariablePointValueSampler
-    variable = b_field
+    variables = b_field
     points = '0.000 0.144 0.034  0.018 0.144 0.034  0.036 0.144 0.034  0.054 0.144 0.034
               0.072 0.144 0.034  0.090 0.144 0.034  0.108 0.144 0.034  0.126 0.144 0.034
               0.144 0.144 0.034  0.162 0.144 0.034  0.180 0.144 0.034  0.198 0.144 0.034
@@ -321,7 +323,7 @@ non_conducting_blocks = 'Air Coil'
   # side.
   [jy_a3_b3]
     type = MFEMComplexVariablePointValueSampler
-    variable = j_field
+    variables = j_field
     points = '0.000001 0.072 0.018999  0.017999 0.072 0.018999  0.126001 0.072 0.018999
               0.144    0.072 0.018999  0.162    0.072 0.018999  0.180    0.072 0.018999
               0.198    0.072 0.018999  0.216    0.072 0.018999  0.234    0.072 0.018999
@@ -329,7 +331,7 @@ non_conducting_blocks = 'Air Coil'
   []
   [jy_a4_b4]
     type = MFEMComplexVariablePointValueSampler
-    variable = j_field
+    variables = j_field
     points = '0.000001 0.072 0.000001  0.017999 0.072 0.000001  0.126001 0.072 0.000001
               0.144    0.072 0.000001  0.162    0.072 0.000001  0.180    0.072 0.000001
               0.198    0.072 0.000001  0.216    0.072 0.000001  0.234    0.072 0.000001

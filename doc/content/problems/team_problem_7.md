@@ -10,7 +10,8 @@ connected. The surrounding free space has no conductivity, so the curl-curl oper
 to be gauged. This example uses a tree-cotree gauge restricted to the non-conducting region to do that.
 
 This example uses the MFEM backend of MOOSE, so it requires an application built with MFEM support. It is
-skipped by `./run_tests` when that capability is absent.
+skipped by `./run_tests` when that capability is absent. It also needs MOOSE `37caf1fd36e` (December 2026) or
+later, with MFEM built by that version's `update_and_rebuild_mfem.sh`, for the complex MUMPS solver.
 
 ## Problem Specification id=specification
 
@@ -118,8 +119,25 @@ is not solved for is moved to the right hand side, which negates the kernel's co
 
 ### Solving id=solving
 
-The complex system is assembled as a real system of twice the size and factorised directly with MUMPS. For the
-supplied mesh that is 219234 unknowns, including $\phi$.
+The system is factorised directly with MUMPS, in complex arithmetic (`complex_arithmetic = true`). For the
+supplied mesh that is 109617 complex unknowns, including $\phi$.
+
+By default, `MFEMMUMPS` instead factorises the equivalent real system, which has twice as many unknowns. The
+results agree with the complex solver's to 1 part in $10^{11}$, but it takes 1.7 to 2.2 times as long and needs
+about 1.7 times the memory:
+
+| Mesh | Processes | Real, time | Complex, time | Real, memory | Complex, memory |
+| :- | -: | -: | -: | -: | -: |
+| Supplied, 41976 wedges | 1 | 37 s | 20 s | 6.5 GB | 3.8 GB |
+| Supplied, 41976 wedges | 2 | 21 s | 13 s | 7.8 GB | 4.7 GB |
+| Supplied, 41976 wedges | 4 | 16 s | 9 s | 8.6 GB | 5.4 GB |
+| [Edge-refined](#convergence), 73612 wedges | 1 | 72 s | 38 s | 11.0 GB | 6.3 GB |
+| [Edge-refined](#convergence), 73612 wedges | 4 | 38 s | 17 s | 14.4 GB | 8.7 GB |
+
+These are for whole runs at 50 Hz on an Intel Core i9-14900HX with one thread per process, without the ParaView
+output. Memory is the peak over all processes together. The saving is in the factors: on one process the complex
+ones have a quarter as many entries, each twice the size, and take an eighth as many operations, each costing
+about four real ones.
 
 !listing canary/test/tests/electromagnetics/team/problem_7/team7.i
 
@@ -165,9 +183,9 @@ or, from the repository root, through the test harness. The 200 Hz case is marke
 ./run_tests --re TEAM_Problem_7 --all-tests
 ```
 
-Each run takes about 3 minutes on one process or 1 minute on four. The direct factorisation needs 6 to 7 GB of
-memory in total, whatever the number of processes. Results do not depend on the number of processes: the sampled
-values agree to 1 part in $10^{12}$ between runs on 1, 2 and 4.
+Each run takes about 20 seconds and 4 GB of memory on one process, or 10 seconds and 5.5 GB in total on four; see
+[Solving](#solving). Results do not depend on the number of processes: the sampled values agree to 1 part in
+$10^{11}$ between runs on 1, 2 and 4.
 
 Results are written to `OutputData/`:
 
@@ -312,9 +330,9 @@ truncated. Each check below was run against the supplied setup:
 - **The plate's conductivity changed by 10% either way, at 200 Hz.** The phase of $B_z$ moves by 0.3° and its
   amplitude by under 1%.
 
-The edge-refined mesh needs 11.7 GB for the factorisation, against 7 GB for the supplied one, which is why it is
-not the default. Second order elements would be the more economical route to a converged answer, but the
-tree-cotree gauge requires a first order space.
+The edge-refined mesh takes twice as long and 1.7 times the memory of the supplied one, without improving the
+overall agreement, which is why it is not the default. Second order elements would be the more economical route
+to a converged answer, but have not been tried here.
 
 ## References id=references
 
